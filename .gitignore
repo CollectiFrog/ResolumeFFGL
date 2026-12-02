@@ -1,0 +1,29 @@
+# Builds CMake / IDE
+build/
+out/
+cmake-build-*/
+.vs/
+*.user
+*.suo
+.vscode/*
+!.vscode/extensions.json
+.idea/
+DerivedData/
+xcuserdata/
+
+# Binaires
+*.dll
+*.bundle
+*.pdb
+*.ilk
+*.obj
+*.exp
+*.lib
+
+# Polices sous licence restreinte : restent sur les machines, hors du dépôt
+union_gothic*.ttf
+UnionGothic*.ttf
+
+# OS
+.DS_Store
+Thumbs.db

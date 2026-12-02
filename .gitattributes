@@ -1,0 +1,6 @@
+# Les scripts exécutés dans le conteneur Linux doivent garder des fins de ligne LF.
+*.sh        text eol=lf
+Dockerfile  text eol=lf
+*.cmake     text eol=lf
+CMakeLists.txt text eol=lf
+*.ps1       text eol=crlf

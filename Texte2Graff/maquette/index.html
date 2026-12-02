@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette tag en direct</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE outil de régie VJ, compact, prêt à servir en soirée
+   IDEA la régie d'un mur de béton banché qu'on tague en direct ; le panneau = les paramètres de la source FFGL
+   PICTURE la sortie 16:9 elle-même, vivante, en tête de page
+   COLOUR béton clair (béton de nuit en sombre), encre, jaune signalisation pour l'action
+   TYPE Big Shoulders Display (lettrage industriel) + Inter
+   LAYOUT sortie + saisie à gauche, paramètres à droite ; sous 900px sortie, saisie, puis paramètres */
+:root{color-scheme:light dark;--bg:light-dark(#d6d3cc,#1a1917);--panel:light-dark(#e7e4dd,#242320);--ink:light-dark(#1a1917,#ebe8e1);--mute:light-dark(#57534c,#a6a299);--line:light-dark(#b4b0a7,#3d3b37);--acc:#f3c300;--acc-ink:#1a1917}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.top{padding:20px max(2vw,16px) 14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 22px}
+h1{font:800 clamp(34px,4vw,48px)/1.05 "Big Shoulders Display",Impact,sans-serif;letter-spacing:-.01em;margin:0}
+.lede{margin:0;color:var(--mute);max-width:78ch;font-size:15px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;padding:0 max(2vw,16px) 28px;align-items:start}
+.stagecol{position:sticky;top:12px}
+.stage{aspect-ratio:16/9;background:#000;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.stage canvas{display:block;width:100%;height:100%}
+.live{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.live .field{flex:1 1 260px;display:grid;gap:2px}
+.live .field span{font-size:13px;color:var(--mute)}
+.live input{width:100%;height:54px;padding:0 14px;font:500 18px Inter,sans-serif;color:var(--ink);background:var(--panel);border:2px solid var(--ink);border-radius:6px}
+.live .acts{display:flex;gap:8px;align-items:end}
+.primary{height:54px;padding:0 24px;font:700 17px Inter,sans-serif;color:var(--acc-ink);background:var(--acc);border:2px solid var(--ink);border-radius:6px;cursor:pointer}
+.primary:active,.btn:active{transform:translateY(1px)}
+.status{margin:8px 0 0;color:var(--mute);font-size:14px;min-height:1.5em}
+.panel{display:grid;gap:12px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.box h2{font:600 15px/1.2 Inter,sans-serif;margin:0 0 6px;display:flex;justify-content:space-between;gap:8px}
+.box h2 small{font:400 13px Inter,sans-serif;color:var(--mute)}
+.box p{margin:6px 0 0;font-size:14px;color:var(--mute)}
+.box.maq{background:transparent;border-style:dashed}
+.row{display:grid;grid-template-columns:7.4em minmax(0,1fr) 4.6em;align-items:center;gap:10px;min-height:38px}
+.row label{font-size:14px}
+.row output{text-align:right;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pair{display:grid;grid-template-columns:7.4em minmax(0,1fr);align-items:center;gap:10px;min-height:44px}
+.pair label{font-size:14px}
+.check{display:flex;align-items:center;gap:8px;min-height:38px;font-size:14px}
+.check input{width:18px;height:18px;accent-color:var(--acc)}
+.btn{height:54px;padding:0 16px;font:500 15px Inter,sans-serif;color:var(--ink);background:transparent;border:2px solid var(--ink);border-radius:6px;cursor:pointer}
+.btn.small{height:42px;font-size:14px;border-width:1px}
+select{width:100%;height:42px;padding:0 10px;font:15px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px}
+input[type=color]{width:64px;height:38px;padding:0;border:1px solid var(--line);border-radius:6px;background:none}
+.colrow{display:flex;align-items:center;gap:10px}
+.colrow output{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--line);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;background:var(--acc);border:2px solid var(--ink)}
+input[type=range]::-moz-range-track{height:4px;background:var(--line);border-radius:2px}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--acc);border:2px solid var(--ink)}
+.file{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}
+.file input{position:absolute;width:1px;height:1px;opacity:0}
+.file label{display:inline-flex;align-items:center;height:42px;padding:0 14px;font-size:14px;border:1px solid var(--ink);border-radius:6px;cursor:pointer}
+.file span{font-size:13px;color:var(--mute)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.file input:focus-visible+label{outline:3px solid var(--acc);outline-offset:2px}
+.credit{font-size:13px;color:var(--mute);padding:0 max(2vw,16px) 20px;margin:0}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.stagecol{position:static}}
+@media(max-width:600px){.live input{font-size:16px}.primary{padding:0 16px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Maquette tag en direct</h1>
+  <p class="lede">Version 2 : le panneau de droite reproduit exactement les paramètres V1 de la source FFGL (INTERFACE.md), avec les noms et les plages d'Arena. Le cadre en pointillé regroupe ce qui n'existe que dans la maquette.</p>
+</header>
+<main class="app">
+  <section class="stagecol">
+    <div class="stage"><canvas id="cv" width="1920" height="1080" aria-label="Sortie vidéo du tag"></canvas></div>
+    <form id="liveform" class="live">
+      <label class="field" for="texte"><span>Texte</span>
+        <input id="texte" maxlength="40" placeholder="Nom à taguer, puis Entrée" autocomplete="off" spellcheck="false"></label>
+      <div class="acts">
+        <button id="taguer" class="primary" type="submit">Taguer</button>
+        <button id="effacer" class="btn" type="button">Effacer</button>
+      </div>
+    </form>
+    <p id="status" class="status" aria-live="polite"></p>
+  </section>
+  <aside class="panel">
+    <section class="box">
+      <h2>Lettrage <small>prochain tag</small></h2>
+      <div class="pair"><label for="police">Police</label>
+        <select id="police"><option value="industrielle">Industrielle</option><option value="union">Union Gothic</option></select></div>
+      <div class="pair"><label for="style">Style</label>
+        <select id="style"><option value="lisible">Lisible</option><option value="artistique">Artistique</option></select></div>
+      <div class="row"><label for="largeur">Largeur</label><input type="range" id="largeur" min="50" max="200" step="1"><output id="o-largeur"></output></div>
+      <div class="row"><label for="inclinaison">Inclinaison</label><input type="range" id="inclinaison" min="-10" max="30" step="1"><output id="o-inclinaison"></output></div>
+      <div class="row"><label for="serrage">Serrage</label><input type="range" id="serrage" min="-30" max="30" step="1"><output id="o-serrage"></output></div>
+      <div class="row"><label for="desordre">Desordre</label><input type="range" id="desordre" min="0" max="100" step="1"><output id="o-desordre"></output></div>
+      <div class="row"><label for="tremble">Tremble</label><input type="range" id="tremble" min="0" max="100" step="1"><output id="o-tremble"></output></div>
+      <label class="check"><input type="checkbox" id="souligne"> Souligne</label>
+      <div class="row"><label for="variante">Variante</label><input type="range" id="variante" min="0" max="99" step="1"><output id="o-variante"></output></div>
+    </section>
+    <section class="box">
+      <h2>Placement <small>prochain tag</small></h2>
+      <div class="row"><label for="posx">Position X</label><input type="range" id="posx" min="0" max="100" step="1"><output id="o-posx"></output></div>
+      <div class="row"><label for="posy">Position Y</label><input type="range" id="posy" min="0" max="100" step="1"><output id="o-posy"></output></div>
+      <div class="row"><label for="taille">Taille</label><input type="range" id="taille" min="10" max="100" step="1"><output id="o-taille"></output></div>
+      <div class="row"><label for="angle">Angle</label><input type="range" id="angle" min="-30" max="30" step="1"><output id="o-angle"></output></div>
+    </section>
+    <section class="box">
+      <h2>Bombe <small>peinture suivante</small></h2>
+      <div class="pair"><label for="couleur">Couleur</label>
+        <div class="colrow"><input type="color" id="couleur"><output id="o-couleur"></output></div></div>
+      <div class="row"><label for="epaisseur">Epaisseur</label><input type="range" id="epaisseur" min="2" max="30" step="1"><output id="o-epaisseur"></output></div>
+      <div class="row"><label for="overspray">Overspray</label><input type="range" id="overspray" min="0" max="100" step="1"><output id="o-overspray"></output></div>
+      <div class="row"><label for="coulures">Coulures</label><input type="range" id="coulures" min="0" max="100" step="1"><output id="o-coulures"></output></div>
+    </section>
+    <section class="box">
+      <h2>Geste <small>immédiat</small></h2>
+      <div class="row"><label for="vitesse">Vitesse</label><input type="range" id="vitesse" min="0" max="100" step="1"><output id="o-vitesse"></output></div>
+      <p>1× : vitesse d'un graffeur, pauses comprises. Échelle logarithmique de 0,25× à 4×.</p>
+    </section>
+    <section class="box maq">
+      <h2>Maquette seulement</h2>
+      <label class="check"><input type="checkbox" id="auto"> Retaguer à chaque réglage</label>
+      <label class="check"><input type="checkbox" id="preview"> Aperçu projeté sur béton</label>
+      <div class="file"><input type="file" id="ttf" accept=".ttf,.otf,font/ttf,font/otf"><label for="ttf">Charger Union Gothic (.ttf)</label><span id="ttfstate">Non chargée</span></div>
+      <p>La police reste dans ce navigateur. Dans Arena, le plugin la lira sur le disque de la régie.</p>
+    </section>
+  </aside>
+</main>
+<p class="credit">Industrielle : Relief SingleLine, isdaT, licence SIL OFL 1.1. Union Gothic : Matthew Hinders-Anderson, chargée depuis ton disque.</p>
+<script type="application/json" id="relief">{"65":[676,"M155 213h367M606 0l-264 675h-4l-268 -675"],"198":[919,"M182 213h306M45 0l429 670h14M829 10h-341v660h341M488 356h324"],"193":[676,"M155 213h367M606 0l-264 675h-4l-268 -675M272 782l135 133"],"194":[676,"M155 213h367M606 0l-264 675h-4l-268 -675M451 773l-109 126h-4l-109 -126"],"196":[676,"M155 213h367M606 0l-264 675h-4l-268 -675M269 785v125M411 785v125"],"192":[676,"M155 213h367M606 0l-264 675h-4l-268 -675M272 916l135 -133"],"197":[676,"M155 213h367M606 0l-264 675h-4l-268 -675M339 916c-41 0 -73 -33 -73 -73s33 -73 73 -73c41 0 74 33 74 73s-33 73 -74 73"],"195":[676,"M155 213h367M606 0l-264 675h-4l-268 -675M201 812c22 37 49 48 74 48c47 0 77 -48 130 -48c25 0 51 9 74 47"],"66":[634,"M140 10h162c173 0 232 75 232 174c0 104 -65 172 -224 172h-170M330 356c98 0 184 48 184 159c0 78 -43 155 -213 155h-161v-660"],"67":[665,"M566 537c-37 94 -106 143 -208 143c-171 0 -263 -136 -263 -339c0 -224 113 -341 263 -341c117 0 194 71 222 153"],"199":[665,"M566 537c-37 94 -106 143 -208 143c-171 0 -263 -136 -263 -339c0 -224 113 -341 263 -341c117 0 194 71 222 153M272 -177c13 -7 32 -14 61 -14c52 0 84 23 84 59c0 37 -31 54 -85 54h-26l46 78"],"68":[693,"M140 10v660h147c197 0 322 -127 321 -331c-1 -236 -168 -329 -348 -329h-118"],"69":[591,"M501 10h-361v660h361M140 356h344"],"201":[591,"M501 10h-361v660h361M140 356h344M248 782l135 133"],"202":[591,"M501 10h-361v660h361M140 356h344M427 773l-109 126h-4l-109 -126"],"203":[591,"M501 10h-361v660h361M140 356h344M245 785v125M387 785v125"],"200":[591,"M501 10h-361v660h361M140 356h344M248 916l135 -133"],"208":[713,"M45 357h342M160 10v660h147c197 0 322 -127 321 -331c-1 -236 -168 -329 -348 -329h-118"],"8364":[652,"M60 287h429M61 425h428M582 42c-47 -31 -96 -42 -150 -42c-192 0 -265 144 -265 341c0 230 99 339 260 339c58 0 110 -14 150 -49"],"70":[551,"M140 0v670h341M140 347h324"],"71":[676,"M566 537c-37 94 -106 143 -208 143c-162 0 -263 -124 -263 -340c0 -188 74 -340 268 -340c80 0 146 26 197 57v277h-177"],"72":[706,"M140 680v-680M140 365h426M566 0v680"],"73":[280,"M140 0v680M141 680h-2"],"205":[280,"M140 0v680M141 680h-2M72 782l135 133"],"206":[280,"M140 0v680M141 680h-2M251 773l-109 126h-4l-109 -126"],"207":[280,"M140 0v680M141 680h-2M69 785v125M211 785v125"],"204":[280,"M140 0v680M141 680h-2M72 916l135 -133"],"74":[361,"M50 29c23 -22 53 -29 78 -29c57 0 103 35 103 138v542"],"75":[577,"M140 0v680M527 0l-336 359l312 321"],"76":[508,"M458 10h-318v670"],"77":[862,"M722 0v675h-4l-285 -645h-4l-285 645h-4v-675"],"78":[740,"M140 0v675h4l452 -670h4l-1 675"],"209":[740,"M140 0v675h4l452 -670h4l-1 675M231 812c22 37 49 48 74 48c47 0 77 -48 130 -48c25 0 51 9 74 47"],"79":[716,"M357 680c-189 0 -262 -179 -262 -339c0 -134 52 -341 263 -341s263 207 263 341c0 160 -73 339 -262 339"],"338":[907,"M476 10c-39 -6 -80 -10 -123 -10c-216 0 -258 207 -258 341c0 160 63 339 257 339M817 10h-341v660h341M476 356h324M476 670c-38 6 -77 10 -122 10"],"211":[716,"M357 680c-189 0 -262 -179 -262 -339c0 -134 52 -341 263 -341s263 207 263 341c0 160 -73 339 -262 339M290 782l135 133"],"212":[716,"M357 680c-189 0 -262 -179 -262 -339c0 -134 52 -341 263 -341s263 207 263 341c0 160 -73 339 -262 339M469 773l-109 126h-4l-109 -126"],"214":[716,"M357 680c-189 0 -262 -179 -262 -339c0 -134 52 -341 263 -341s263 207 263 341c0 160 -73 339 -262 339M287 785v125M429 785v125"],"210":[716,"M357 680c-189 0 -262 -179 -262 -339c0 -134 52 -341 263 -341s263 207 263 341c0 160 -73 339 -262 339M290 916l135 -133"],"216":[716,"M124 -20l479 720M357 680c-189 0 -262 -179 -262 -339c0 -134 52 -341 263 -341s263 207 263 341c0 160 -73 339 -262 339"],"213":[716,"M357 680c-189 0 -262 -179 -262 -339c0 -134 52 -341 263 -341s263 207 263 341c0 160 -73 339 -262 339M219 812c22 37 49 48 74 48c47 0 77 -48 130 -48c25 0 51 9 74 47"],"80":[590,"M140 0v670h177c141 0 208 -76 208 -182c0 -109 -71 -172 -211 -172h-174"],"81":[716,"M599 -138l-171 145M357 680c-189 0 -262 -179 -262 -339c0 -134 52 -341 263 -341s263 207 263 341c0 160 -73 339 -262 339"],"82":[604,"M140 0v670h173c134 0 193 -76 193 -163c0 -103 -83 -163 -181 -163h-185M519 0l-176 344"],"83":[566,"M95 109c28 -66 98 -109 190 -109c119 0 191 74 191 163c0 201 -367 171 -367 363c0 79 62 154 184 154c86 0 139 -38 163 -90"],"84":[520,"M260 0v670M40 670h440"],"222":[584,"M140 0v680M140 177h162c166 0 222 73 222 171c0 99 -62 165 -204 165h-180"],"85":[690,"M126 680v-435c0 -158 88 -245 217 -245c135 0 217 87 217 245v435"],"218":[690,"M126 680v-435c0 -158 88 -245 217 -245c135 0 217 87 217 245v435M274 782l135 133"],"219":[690,"M126 680v-435c0 -158 88 -245 217 -245c135 0 217 87 217 245v435M453 773l-109 126h-4l-109 -126"],"220":[690,"M126 680v-435c0 -158 88 -245 217 -245c135 0 217 87 217 245v435M271 785v125M413 785v125"],"217":[690,"M126 680v-435c0 -158 88 -245 217 -245c135 0 217 87 217 245v435M274 916l135 -133"],"86":[641,"M70 680l249 -675h4l248 675"],"87":[910,"M80 680l175 -675h4l191 665h4l191 -665h4l181 675"],"88":[607,"M70 0l446 680M537 0l-444 680"],"89":[575,"M285 0v296M50 680l235 -384l240 384"],"221":[575,"M285 0v296M50 680l235 -384l240 384M223 782l135 133"],"90":[609,"M509 10h-398v4l387 652v4h-388"],"97":[561,"M437 308h-61c-202 0 -286 -53 -286 -167c0 -73 44 -141 139 -141c86 0 153 57 208 130M441 0c-3 37 -4 97 -4 138v240c0 97 -39 177 -155 177c-85 0 -135 -39 -168 -115"],"225":[561,"M437 308h-61c-202 0 -286 -53 -286 -167c0 -73 44 -141 139 -141c86 0 153 57 208 130M441 0c-3 37 -4 97 -4 138v240c0 97 -39 177 -155 177c-85 0 -135 -39 -168 -115M213 657l135 133"],"226":[561,"M437 308h-61c-202 0 -286 -53 -286 -167c0 -73 44 -141 139 -141c86 0 153 57 208 130M441 0c-3 37 -4 97 -4 138v240c0 97 -39 177 -155 177c-85 0 -135 -39 -168 -115M392 648l-109 126h-4l-109 -126"],"180":[147,"M10 657l127 125"],"228":[561,"M437 308h-61c-202 0 -286 -53 -286 -167c0 -73 44 -141 139 -141c86 0 153 57 208 130M441 0c-3 37 -4 97 -4 138v240c0 97 -39 177 -155 177c-85 0 -135 -39 -168 -115M210 660v125M352 660v125"],"230":[908,"M450 138c-61 -89 -129 -138 -217 -138c-98 0 -143 68 -143 138c0 110 76 170 284 170h63v70c-1 97 -35 177 -154 177c-88 0 -138 -39 -168 -115M439 308h384c0 112 -37 250 -182 250c-125 0 -204 -104 -204 -280c0 -159 64 -275 207 -275c94 0 146 51 171 110"],"224":[561,"M437 308h-61c-202 0 -286 -53 -286 -167c0 -73 44 -141 139 -141c86 0 153 57 208 130M441 0c-3 37 -4 97 -4 138v240c0 97 -39 177 -155 177c-85 0 -135 -39 -168 -115M213 791l135 -133"],"38":[685,"M605 0l-314 344c-35 39 -129 120 -129 205c0 69 63 131 149 131c87 0 141 -65 141 -137c0 -184 -352 -174 -352 -379c0 -96 77 -164 191 -164c184 0 300 176 300 361"],"229":[561,"M437 308h-61c-202 0 -286 -53 -286 -167c0 -73 44 -141 139 -141c86 0 153 57 208 130M441 0c-3 37 -4 97 -4 138v240c0 97 -39 177 -155 177c-85 0 -135 -39 -168 -115M280 791c-41 0 -73 -33 -73 -73s33 -73 73 -73c41 0 74 33 74 73s-33 73 -74 73"],"94":[438,"M378 361l-157 319h-4l-157 -319"],"126":[645,"M100 284c36 56 79 72 119 72c75 0 123 -72 208 -72c40 0 82 14 118 70"],"42":[432,"M312 385l-96 135l-96 -135M60 565l156 -45l156 45M216 519v161"],"64":[862,"M538 171c-38 -50 -85 -89 -145 -89c-66 0 -96 46 -96 100c0 78 61 114 199 114h42M313 388c24 53 58 80 115 80c83 0 110 -56 110 -123v-178c0 -36 17 -85 77 -85c82 0 152 91 152 226c0 187 -138 324 -320 324c-190 0 -352 -138 -352 -360c0 -217 146 -358 361 -358 c73 0 130 17 176 44"],"227":[561,"M437 308h-61c-202 0 -286 -53 -286 -167c0 -73 44 -141 139 -141c86 0 153 57 208 130M441 0c-3 37 -4 97 -4 138v240c0 97 -39 177 -155 177c-85 0 -135 -39 -168 -115M142 687c22 37 49 48 74 48c47 0 77 -48 130 -48c25 0 51 9 74 47"],"98":[611,"M138 0v745M138 137c43 -85 108 -137 193 -137c136 0 190 132 190 279c0 168 -67 276 -189 276c-73 0 -140 -38 -194 -134"],"92":[407,"M50 690l307 -700"],"124":[280,"M140 -190v935M141 745h-2"],"123":[381,"M331 -124h-32c-54 0 -94 25 -90 99l10 166c6 94 -37 112 -103 112h-16v84h16c66 0 109 18 103 112l-10 166c-4 74 36 99 90 99h32"],"125":[381,"M50 714h32c54 0 94 -25 90 -99l-10 -166c-6 -94 37 -112 103 -112h16v-84h-16c-66 0 -109 -18 -103 -112l10 -166c4 -74 -36 -99 -90 -99h-32"],"91":[295,"M225 -116h-125v847h125"],"93":[295,"M70 731h125v-847h-125"],"166":[280,"M140 -190v318M140 427v318M141 745h-2"],"99":[531,"M445 450c-22 54 -73 105 -156 105c-126 0 -199 -116 -199 -284c0 -164 70 -271 200 -271c78 0 121 38 156 98"],"231":[531,"M445 450c-22 54 -73 105 -156 105c-126 0 -199 -116 -199 -284c0 -164 70 -271 200 -271c78 0 121 38 156 98M201 -177c13 -7 32 -14 61 -14c52 0 84 23 84 59c0 37 -31 54 -85 54h-26l46 78"],"184":[165,"M10 -177c13 -7 32 -14 61 -14c52 0 84 23 84 59c0 37 -31 54 -85 54h-26l46 78"],"162":[531,"M293 -138v138M293 555v138M445 450c-22 54 -73 105 -156 105c-126 0 -199 -116 -199 -284c0 -164 70 -271 200 -271c78 0 121 38 156 98"],"58":[301,"M150 72c-23 0 -40 -18 -40 -41s18 -41 41 -41s40 18 40 41s-17 41 -39 41M150 535c-23 0 -40 -18 -40 -41s18 -41 41 -41s40 18 40 41s-17 41 -39 41"],"44":[258,"M90 -142l78 155v54h-54"],"169":[862,"M430 680c-187 0 -335 -152 -335 -340c0 -187 148 -340 336 -340c186 0 336 153 336 340c0 188 -150 340 -335 340M561 452c-23 54 -66 82 -129 82c-106 0 -163 -78 -163 -194c0 -127 70 -194 163 -194c73 0 120 40 138 87"],"164":[660,"M102 112l86 87M187 482l-87 87M559 112l-89 86M329 541c-111 0 -199 -89 -199 -200c0 -112 89 -201 200 -201c110 0 200 89 200 201c0 111 -89 200 -199 200M471 482l89 87"],"100":[613,"M473 0v745M473 421c-54 96 -121 134 -194 134c-122 0 -189 -108 -189 -276c0 -147 54 -279 190 -279c85 0 150 52 193 137"],"176":[309,"M153 680c-62 0 -113 -52 -113 -115s52 -114 114 -114c63 0 115 51 115 114s-51 115 -114 115"],"168":[164,"M12 650v130M154 650v130"],"247":[635,"M317 571c-23 0 -40 -18 -40 -41s18 -41 41 -41s40 18 40 41s-17 41 -39 41M317 175c-23 0 -40 -18 -40 -41s18 -41 41 -41s40 18 40 41s-17 41 -39 41M85 332h465"],"36":[566,"M293 -138v138M293 680v138M95 109c28 -66 98 -109 190 -109c119 0 191 74 191 163c0 201 -367 171 -367 363c0 79 62 154 184 154c86 0 139 -38 163 -90"],"101":[561,"M92 305h384c0 112 -37 250 -182 250c-125 0 -204 -104 -204 -280c0 -159 64 -275 207 -275c94 0 146 51 171 110"],"233":[561,"M92 305h384c0 112 -37 250 -182 250c-125 0 -204 -104 -204 -280c0 -159 64 -275 207 -275c94 0 146 51 171 110M227 657l135 133"],"234":[561,"M92 305h384c0 112 -37 250 -182 250c-125 0 -204 -104 -204 -280c0 -159 64 -275 207 -275c94 0 146 51 171 110M406 648l-109 126h-4l-109 -126"],"235":[561,"M92 305h384c0 112 -37 250 -182 250c-125 0 -204 -104 -204 -280c0 -159 64 -275 207 -275c94 0 146 51 171 110M224 660v125M366 660v125"],"232":[561,"M92 305h384c0 112 -37 250 -182 250c-125 0 -204 -104 -204 -280c0 -159 64 -275 207 -275c94 0 146 51 171 110M227 791l135 -133"],"56":[559,"M278 680c99 0 168 -62 168 -143c0 -184 -356 -167 -356 -375c0 -105 91 -162 188 -162c96 0 191 56 191 162c0 206 -357 188 -357 375c0 73 54 143 164 143"],"8230":[927,"M150 72c-23 0 -40 -18 -40 -41s18 -41 41 -41s40 18 40 41s-17 41 -39 41M463 72c-23 0 -40 -18 -40 -41s18 -41 41 -41s40 18 40 41s-17 41 -39 41M776 72c-23 0 -40 -18 -40 -41s18 -41 41 -41s40 18 40 41s-17 41 -39 41"],"8212":[886,"M60 278h766"],"8211":[612,"M60 278h492"],"61":[554,"M454 222h-354M454 422h-354"],"240":[592,"M222 503l224 109M497 297c-46 71 -124 104 -193 104c-103 0 -194 -77 -194 -203c0 -114 72 -198 200 -198c148 0 202 105 202 205c0 79 -29 154 -111 263l-159 212"],"33":[341,"M172 180v500M170 72c-23 0 -40 -18 -40 -41s18 -41 41 -41s40 18 40 41s-17 41 -39 41"],"161":[341,"M169 375v-500M171 483c23 0 40 18 40 41s-18 41 -41 41s-40 -18 -40 -41s17 -41 39 -41"],"102":[333,"M150 0v619c0 77 37 126 108 126c27 0 51 -7 70 -21M50 500h247"],"53":[558,"M95 138c32 -89 98 -138 181 -138c109 0 191 84 191 208c0 117 -74 207 -193 207c-46 0 -105 -13 -147 -39l10 294h312"],"52":[569,"M385 0v670h-10l-310 -506v-4h444"],"103":[608,"M473 421c-54 96 -121 134 -193 134c-123 0 -190 -108 -190 -266c0 -142 54 -269 190 -269c85 0 150 48 193 127M127 -107c34 -57 91 -83 165 -83c115 0 181 64 181 188v557"],"223":[594,"M250 24c23 -13 54 -24 91 -24c104 0 168 85 168 194c0 123 -83 212 -207 212M261 406h41c116 0 167 88 167 176s-52 163 -160 163c-109 0 -169 -77 -169 -216v-529"],"96":[155,"M10 791l135 -133"],"62":[652,"M100 50l452 234v4l-452 234"],"171":[540,"M440 77l-160 199v10l158 199M220 77l-160 199v10l158 199"],"187":[540,"M102 485l158 -199v-10l-160 -199M322 485l158 -199v-10l-160 -199"],"104":[608,"M140 0v745M473 0v415c0 87 -40 140 -117 140c-89 0 -155 -70 -216 -140"],"45":[417,"M100 278h217"],"105":[280,"M140 0v555M141 555h-2M140 678v107M141 785h-2"],"237":[280,"M140 0v555M141 555h-2M72 657l135 133"],"238":[280,"M140 0v555M141 555h-2M251 648l-109 126h-4l-109 -126"],"239":[280,"M140 0v555M141 555h-2M69 660v125M211 660v125"],"236":[280,"M140 0v555M141 555h-2M72 791l135 -133"],"106":[293,"M156 678v107M157 785h-2M0 -165c15 -14 39 -25 72 -25c63 0 86 38 86 107v638"],"107":[528,"M140 0v745M478 0l-278 302l256 253"],"108":[307,"M252 4c-7 -2 -18 -4 -31 -4c-57 0 -86 35 -86 107v638"],"60":[652,"M552 522l-452 -234v-4l452 -234"],"172":[664,"M564 140v225h-464"],"109":[941,"M140 555v-555M473 0v415c0 87 -40 140 -117 140c-89 0 -155 -70 -216 -140M806 0v415c0 87 -40 140 -117 140c-89 0 -155 -70 -216 -140"],"175":[241,"M231 703h-221v1"],"215":[540,"M460 132l-380 400M80 133l380 400"],"110":[608,"M140 555v-555M473 0v415c0 87 -40 140 -117 140c-89 0 -155 -70 -216 -140"],"57":[567,"M207 0l159 212c82 109 111 184 111 263c0 100 -54 205 -202 205c-128 0 -200 -84 -200 -198c0 -126 91 -203 194 -203c69 0 147 33 193 104"],"241":[608,"M140 555v-555M473 0v415c0 87 -40 140 -117 140c-89 0 -155 -70 -216 -140M175 687c22 37 49 48 74 48c47 0 77 -48 130 -48c25 0 51 9 74 47"],"35":[611,"M60 237h461M160 0l94 680M355 0l94 680M90 447h461"],"111":[592,"M295 555c-164 0 -205 -171 -205 -280c0 -135 62 -275 206 -275s206 140 206 275c0 109 -41 280 -205 280"],"243":[592,"M295 555c-164 0 -205 -171 -205 -280c0 -135 62 -275 206 -275s206 140 206 275c0 109 -41 280 -205 280M227 657l135 133"],"244":[592,"M295 555c-164 0 -205 -171 -205 -280c0 -135 62 -275 206 -275s206 140 206 275c0 109 -41 280 -205 280M406 648l-109 126h-4l-109 -126"],"246":[592,"M295 555c-164 0 -205 -171 -205 -280c0 -135 62 -275 206 -275s206 140 206 275c0 109 -41 280 -205 280M224 660v125M366 660v125"],"339":[973,"M295 555c-164 0 -205 -171 -205 -280c0 -135 62 -275 206 -275s206 140 206 275c0 109 -41 280 -205 280M504 305h384c0 112 -37 250 -182 250c-125 0 -204 -104 -204 -280c0 -159 64 -275 207 -275c94 0 146 51 171 110"],"242":[592,"M295 555c-164 0 -205 -171 -205 -280c0 -135 62 -275 206 -275s206 140 206 275c0 109 -41 280 -205 280M227 791l135 -133"],"49":[448,"M288 0v670h-4l-214 -151"],"189":[631,"M114 0l357 680M144 340v335h-2l-107 -75M589 0h-200v2l111 123c38 42 76 81 76 135s-39 80 -83 80s-80 -26 -95 -69"],"188":[598,"M506 0v335h-5l-155 -253v-2h222M114 0l357 680M144 340v335h-2l-107 -75"],"170":[331,"M258 532h-36c-122 0 -172 -32 -172 -100c0 -44 26 -85 83 -85c52 0 92 34 125 78M261 347c-2 22 -3 58 -3 83v144c0 58 -23 106 -93 106c-51 0 -81 -23 -101 -69"],"186":[347,"M173 680c-98 0 -123 -103 -123 -168c0 -81 37 -165 124 -165c86 0 123 84 123 165c0 65 -24 168 -123 168"],"248":[592,"M113 -20l367 595M295 555c-164 0 -205 -171 -205 -280c0 -135 62 -275 206 -275s206 140 206 275c0 109 -41 280 -205 280"],"245":[592,"M295 555c-164 0 -205 -171 -205 -280c0 -135 62 -275 206 -275s206 140 206 275c0 109 -41 280 -205 280M156 687c22 37 49 48 74 48c47 0 77 -48 130 -48c25 0 51 9 74 47"],"112":[613,"M140 555v-745M140 137c43 -85 108 -137 193 -137c136 0 190 132 190 279c0 168 -67 276 -189 276c-73 0 -140 -38 -194 -134"],"182":[582,"M442 -118v788h-159c-146 0 -223 -77 -223 -188c0 -120 89 -198 207 -198M319 -118v744"],"40":[300,"M230 -116c-71 114 -130 255 -130 423s44 299 130 424"],"41":[300,"M70 731c86 -125 130 -256 130 -424s-59 -309 -130 -423"],"37":[717,"M178 0l357 680M180 680c-74 0 -110 -76 -110 -171c0 -96 36 -169 111 -169c74 0 110 73 110 169c0 95 -36 171 -109 171M536 340c-74 0 -110 -76 -110 -171c0 -96 36 -169 111 -169c74 0 110 73 110 169c0 95 -36 171 -109 171"],"46":[301,"M150 72c-23 0 -40 -18 -40 -41s18 -41 41 -41s40 18 40 41s-17 41 -39 41"],"183":[301,"M150 347c-23 0 -40 -18 -40 -41s18 -41 41 -41s40 18 40 41s-17 41 -39 41"],"43":[635,"M316 95v465M85 332h465"],"177":[665,"M100 0h465M331 152v372M100 342h465"],"113":[613,"M473 555v-745M473 421c-54 96 -121 134 -194 134c-122 0 -189 -108 -189 -276c0 -147 54 -279 190 -279c85 0 150 52 193 137"],"63":[493,"M225 180v62c0 51 17 83 77 135c40 35 81 86 81 157c0 83 -56 146 -153 146c-66 0 -134 -30 -160 -105M229 72c-23 0 -40 -18 -40 -41s18 -41 41 -41s40 18 40 41s-17 41 -39 41"],"191":[493,"M268 375v-62c0 -51 -17 -83 -77 -135c-40 -35 -81 -86 -81 -157c0 -83 56 -146 153 -146c66 0 134 30 160 105M264 483c23 0 40 18 40 41s-18 41 -41 41s-40 -18 -40 -41s17 -41 39 -41"],"34":[393,"M80 536l78 155v54h-54M255 536l78 155v54h-54"],"8220":[393,"M313 764l-78 -155v-54h54M138 764l-78 -155v-54h54"],"8221":[393,"M80 536l78 155v54h-54M255 536l78 155v54h-54"],"8216":[218,"M138 764l-78 -155v-54h54"],"8217":[218,"M80 536l78 155v54h-54"],"39":[218,"M80 536l78 155v54h-54"],"114":[394,"M140 555v-555M140 415c71 82 137 140 198 140"],"174":[862,"M432 680c-189 0 -337 -152 -337 -340c0 -187 148 -340 336 -340c186 0 336 153 336 340c0 188 -150 340 -337 340M334 146v382h107c83 0 120 -43 120 -93c0 -59 -52 -93 -112 -93h-115M569 146l-109 196"],"115":[521,"M90 118c24 -74 95 -118 180 -118c81 0 166 41 166 135c0 185 -327 121 -327 295c0 88 84 125 156 125c70 0 125 -35 150 -93"],"167":[552,"M110 -4c20 -61 85 -121 174 -121c88 0 155 59 155 135c0 165 -314 138 -314 284c0 64 62 112 145 129M323 143c51 22 119 60 119 128c0 146 -307 138 -307 287c0 60 50 122 148 122c67 0 116 -29 145 -85"],"59":[294,"M163 535c-23 0 -40 -18 -40 -41s18 -41 41 -41s40 18 40 41s-17 41 -39 41M110 -142l78 155v54h-54"],"55":[495,"M126 0l319 666v4h-405"],"54":[567,"M360 680l-159 -212c-82 -109 -111 -184 -111 -263c0 -100 54 -205 202 -205c128 0 200 84 200 198c0 126 -91 203 -194 203c-69 0 -147 -33 -193 -104"],"47":[407,"M50 -10l307 700"],"32":[320,""],"163":[562,"M100 0h392M110 350h271M202 0v511c0 102 54 169 157 169c64 0 105 -26 128 -74"],"116":[387,"M327 27c-18 -16 -46 -27 -80 -27c-62 0 -97 35 -97 117v543M50 501h263"],"254":[613,"M140 -190v935M140 137c43 -85 108 -137 193 -137c136 0 190 132 190 279c0 168 -67 276 -189 276c-73 0 -140 -38 -194 -134"],"51":[566,"M75 123c19 -74 91 -124 188 -124c118 0 193 74 193 176c0 89 -56 184 -207 184h-31M249 359c134 0 197 77 197 167c0 82 -54 154 -173 154c-96 0 -154 -48 -183 -101"],"190":[622,"M530 0v335h-5l-155 -253v-2h222M143 0l357 680M38 402c9 -37 45 -62 94 -62c59 0 96 37 96 88c0 44 -28 92 -103 92h-16M125 520c67 0 98 38 98 83c0 41 -27 77 -86 77c-48 0 -77 -24 -92 -50"],"50":[550,"M465 0h-400v4l223 245c76 84 152 163 152 270c0 109 -79 161 -166 161c-88 0 -161 -52 -190 -138"],"117":[603,"M463 140c-40 -68 -112 -140 -201 -140c-77 0 -127 53 -127 150v405M463 555v-555"],"250":[603,"M463 140c-40 -68 -112 -140 -201 -140c-77 0 -127 53 -127 150v405M463 555v-555M234 657l135 133"],"251":[603,"M463 140c-40 -68 -112 -140 -201 -140c-77 0 -127 53 -127 150v405M463 555v-555M413 648l-109 126h-4l-109 -126"],"252":[603,"M463 140c-40 -68 -112 -140 -201 -140c-77 0 -127 53 -127 150v405M463 555v-555M231 660v125M373 660v125"],"249":[603,"M463 140c-40 -68 -112 -140 -201 -140c-77 0 -127 53 -127 150v405M463 555v-555M234 791l135 -133"],"95":[410,"M400 -155h-390"],"160":[320,""],"173":[417,"M100 278h217"],"178":[275,"M233 405h-200v2l111 123c38 42 76 81 76 135s-39 80 -83 80s-80 -26 -95 -69"],"179":[283,"M38 467c9 -37 45 -62 94 -62c59 0 96 37 96 88c0 44 -28 92 -103 92h-16M125 585c67 0 98 38 98 83c0 41 -27 77 -86 77c-48 0 -77 -24 -92 -50"],"181":[608,"M140 -188v323M468 140c-40 -68 -112 -140 -201 -140c-77 0 -127 53 -127 150v405M468 555v-555"],"185":[224,"M144 405v335h-2l-107 -75"],"118":[539,"M60 555l209 -550h4l206 550"],"119":[817,"M70 555l167 -550h4l167 540h4l172 -540h4l159 550"],"120":[540,"M70 0l388 555M470 0l-375 555"],"121":[549,"M281 0l-211 555M100 -175c16 -10 33 -15 50 -15c59 0 89 59 127 173l212 572"],"253":[549,"M281 0l-211 555M100 -175c16 -10 33 -15 50 -15c59 0 89 59 127 173l212 572M206 657l135 133"],"255":[549,"M281 0l-211 555M100 -175c16 -10 33 -15 50 -15c59 0 89 59 127 173l212 572M203 660v125M345 660v125"],"165":[564,"M282 0v314M116 163h332M116 314h332M70 680l212 -366l212 366"],"122":[530,"M450 10h-360v4l345 527v4h-342"],"48":[622,"M310 680c-148 0 -220 -153 -220 -343c0 -192 72 -337 221 -337s221 145 221 337c0 190 -72 343 -220 343"]}</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const RELIEF=JSON.parse($('relief').textContent);
+const W=1920,H=1080,TAU=Math.PI*2;
+const cv=$('cv'),ctx=cv.getContext('2d');
+const mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c};
+const outCv=mk(),out=outCv.getContext('2d'),lightCv=mk(),light=lightCv.getContext('2d'),paintCv=mk(),paint=paintCv.getContext('2d');
+
+/* ---------- paramètres (mêmes noms et plages que INTERFACE.md) ---------- */
+const DEF={texte:"Collecti'FROG",police:'industrielle',style:'lisible',largeur:85,inclinaison:10,serrage:0,desordre:30,tremble:25,souligne:false,variante:0,
+  posx:50,posy:45,taille:70,angle:0,couleur:'#f3f0e8',epaisseur:10,overspray:50,coulures:40,vitesse:50,auto:true,preview:true};
+const P=Object.assign({},DEF);
+try{Object.assign(P,JSON.parse(localStorage.getItem('tagMaquette.v2')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('tagMaquette.v2',JSON.stringify(P))}catch(e){}};
+const vmul=()=>.25*Math.pow(16,P.vitesse/100);
+
+/* ---------- hasard : graine pour la forme, libre pour la peinture ---------- */
+const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619);return h>>>0};
+const rnd=(a=0,b=1)=>a+Math.random()*(b-a);
+const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(TAU*Math.random());
+const noise1=R=>{const t=[];for(let i=0;i<256;i++)t.push(R()*2-1);return x=>{const i=Math.floor(x),f=x-i,u=f*f*(3-2*f),a=t[i&255],b=t[(i+1)&255];return a+(b-a)*u}};
+
+/* ---------- ordre et sens des traits (heuristique de graffeur) ---------- */
+const rev=o=>{const r=[];for(let k=o.length-2;k>=0;k-=2)r.push(o[k],o[k+1]);return r};
+function orderStrokes(st){
+  const inf=st.filter(o=>o.length>=2).map(o=>{
+    let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let k=0;k<o.length;k+=2){x0=Math.min(x0,o[k]);x1=Math.max(x1,o[k]);y0=Math.min(y0,o[k+1]);y1=Math.max(y1,o[k+1])}
+    const n=o.length/2,closed=n>4&&Math.hypot(o[0]-o[2*n-2],o[1]-o[2*n-1])<.8,horiz=(x1-x0)>2.5*(y1-y0);
+    if(closed){let bi=0;for(let i=0;i<n;i++)if(o[2*i+1]<o[2*bi+1])bi=i;
+      if(bi){const a=o.slice(0,2*n-2);o=a.slice(2*bi).concat(a.slice(0,2*bi));o.push(o[0],o[1])}}
+    else{const dx=o[2*n-2]-o[0],dy=o[2*n-1]-o[1];if(horiz?dx<0:(Math.abs(dy)>Math.abs(dx)*.5?dy<0:dx<0))o=rev(o)}
+    return {o,x0,y0,horiz};
+  });
+  inf.sort((a,b)=>(a.horiz-b.horiz)||(a.horiz?a.y0-b.y0:a.x0-b.x0));
+  return inf.map(s=>s.o);
+}
+
+/* ---------- police Industrielle : Relief SingleLine (mono-trait natif) ---------- */
+const RS=21/680,NS='http://www.w3.org/2000/svg';
+const probe=document.createElementNS(NS,'svg');probe.setAttribute('width','0');probe.setAttribute('height','0');probe.style.position='absolute';document.body.appendChild(probe);
+const pathEl=document.createElementNS(NS,'path');probe.appendChild(pathEl);
+const RCACHE={};
+const RELIEF_F={cap:-12,base:9,bottom:9+200*RS,space:(RELIEF[32]?RELIEF[32][0]:280)*RS,
+  glyph(ch){
+    const cp=ch.codePointAt(0);if(cp in RCACHE)return RCACHE[cp];
+    const g=RELIEF[cp];if(!g)return RCACHE[cp]=null;
+    const st=[];
+    for(const sub of (g[1]||'').split(/(?=M)/)){
+      if(!sub.trim())continue;pathEl.setAttribute('d',sub);const L=pathEl.getTotalLength();if(!(L>0))continue;
+      const n=Math.max(1,Math.ceil(L/14)),o=[];
+      for(let i=0;i<=n;i++){const p=pathEl.getPointAtLength(L*i/n);o.push(p.x*RS,9-p.y*RS)}
+      st.push(o);
+    }
+    return RCACHE[cp]={L:0,R:g[0]*RS,st:orderStrokes(st)};
+  }};
+
+/* ---------- police Union Gothic : squelette calculé depuis les contours ---------- */
+const STRETCH=[[50,'ultra-condensed'],[62.5,'extra-condensed'],[75,'condensed'],[87.5,'semi-condensed'],[100,'normal'],[112.5,'semi-expanded'],[125,'expanded'],[150,'extra-expanded'],[200,'ultra-expanded']];
+let UG=null;
+const GS=200,DX=[1,1,0,-1,-1,-1,0,1],DY=[0,1,1,1,0,-1,-1,-1];
+function thin(B,w,h){
+  const del=[];let changed=true;
+  while(changed){changed=false;
+    for(let pass=0;pass<2;pass++){del.length=0;
+      for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;if(!B[i])continue;
+        const p2=B[i-w],p3=B[i-w+1],p4=B[i+1],p5=B[i+w+1],p6=B[i+w],p7=B[i+w-1],p8=B[i-1],p9=B[i-w-1];
+        const b=p2+p3+p4+p5+p6+p7+p8+p9;if(b<2||b>6)continue;
+        const a=(!p2&&p3)+(!p3&&p4)+(!p4&&p5)+(!p5&&p6)+(!p6&&p7)+(!p7&&p8)+(!p8&&p9)+(!p9&&p2);if(a!==1)continue;
+        if(pass===0?(p2&&p4&&p6)||(p4&&p6&&p8):(p2&&p4&&p8)||(p2&&p6&&p8))continue;
+        del.push(i)}
+      if(del.length){changed=true;for(const i of del)B[i]=0}
+    }
+  }
+}
+function nbrs(B,w,i){const x=i%w,y=(i/w)|0,r=[];
+  for(let k=0;k<8;k++){const j=(y+DY[k])*w+x+DX[k];if(!B[j])continue;
+    if(k&1){const a=(y+DY[k-1])*w+x+DX[k-1],b=(y+DY[(k+1)&7])*w+x+DX[(k+1)&7];if(B[a]||B[b])continue}
+    r.push(j)}
+  return r}
+/* squelette -> traits : les pixels de jonction voisins forment un seul nœud, les branches vont de nœud à nœud */
+function skeletonPaths(B,w,sw){
+  const pix=[];for(let i=0;i<B.length;i++)if(B[i])pix.push(i);
+  const N=new Map();for(const i of pix)N.set(i,nbrs(B,w,i));
+  const deg=i=>N.get(i).length,isNode=i=>deg(i)!==2,XY=i=>[i%w+.5,((i/w)|0)+.5];
+  const cl=new Map(),C=[];
+  for(const i of pix){if(!isNode(i)||cl.has(i))continue;
+    const id=C.length,stack=[i],mem=[];cl.set(i,id);
+    while(stack.length){const a=stack.pop();mem.push(a);const ax=a%w,ay=(a/w)|0;
+      for(let k=0;k<8;k++){const j=(ay+DY[k])*w+ax+DX[k];if(B[j]&&isNode(j)&&!cl.has(j)){cl.set(j,id);stack.push(j)}}}
+    let sx=0,sy=0,junc=false;for(const a of mem){const [x,y]=XY(a);sx+=x;sy+=y;if(deg(a)>=3)junc=true}
+    C.push({x:sx/mem.length,y:sy/mem.length,junc,used:false});
+  }
+  const vis=new Set();let paths=[];
+  for(const i of pix){if(!isNode(i))continue;const ci=cl.get(i);
+    for(const j of N.get(i)){if(isNode(j)||vis.has(j))continue;
+      const pts=[[C[ci].x,C[ci].y]];let prev=i,cur=j,end=-1;
+      for(;;){if(isNode(cur)){end=cl.get(cur);break}
+        vis.add(cur);pts.push(XY(cur));
+        const nx=N.get(cur).find(k=>k!==prev&&(isNode(k)||!vis.has(k)));if(nx===undefined)break;prev=cur;cur=nx}
+      if(end>=0){pts.push([C[end].x,C[end].y]);C[end].used=true}
+      C[ci].used=true;paths.push({pts,a:ci,b:end});
+    }}
+  for(const i of pix){if(isNode(i)||vis.has(i))continue; // boucles fermées sans nœud (o, 0)
+    const pts=[];let prev=-1,cur=i;
+    for(;;){vis.add(cur);pts.push(XY(cur));const nx=N.get(cur).find(k=>k!==prev&&!vis.has(k));if(nx===undefined)break;prev=cur;cur=nx}
+    pts.push(pts[0].slice());paths.push({pts,a:-1,b:-1,closed:true});
+  }
+  C.forEach((c,id)=>{if(!c.used)paths.push({pts:[[c.x,c.y]],a:id,b:id,dot:true})});
+  const len=p=>{let s=0;for(let k=1;k<p.pts.length;k++)s+=Math.hypot(p.pts[k][0]-p.pts[k-1][0],p.pts[k][1]-p.pts[k-1][1]);return s};
+  // ergots : branches courtes entre une jonction et une pointe
+  const isEnd=c=>c>=0&&!C[c].junc,isJ=c=>c>=0&&C[c].junc;
+  paths=paths.filter(p=>p.dot||p.closed||!(len(p)<sw*.9&&((isEnd(p.a)&&isJ(p.b))||(isEnd(p.b)&&isJ(p.a)))));
+  // fusion aux jonctions : on prolonge le trait le plus droit
+  const dirAt=(p,atStart)=>{const n=p.pts.length,k=Math.min(n-1,Math.max(2,Math.round(sw*1.2))),a=atStart?p.pts[0]:p.pts[n-1],b=atStart?p.pts[k]:p.pts[n-1-k];return[b[0]-a[0],b[1]-a[1]]};
+  for(let guard=0;guard<200;guard++){
+    const ends=new Map();
+    paths.forEach((p,pi)=>{if(p.dot||p.closed||p.a===p.b)return;for(const s of [true,false]){const e=s?p.a:p.b;if(e<0)continue;if(!ends.has(e))ends.set(e,[]);ends.get(e).push({pi,s})}});
+    let best=null,bc=2;
+    for(const [,L] of ends){if(L.length<2)continue;
+      for(let x=0;x<L.length;x++)for(let y=x+1;y<L.length;y++){if(L[x].pi===L[y].pi)continue;
+        const u=dirAt(paths[L[x].pi],L[x].s),v=dirAt(paths[L[y].pi],L[y].s),c=(u[0]*v[0]+u[1]*v[1])/((Math.hypot(...u)||1)*(Math.hypot(...v)||1));
+        const lim=L.length===2?1.01:-.5;if(c<lim&&c<bc){bc=c;best=[L[x],L[y]]}}}
+    if(!best)break;
+    const pa=paths[best[0].pi],pb=paths[best[1].pi];
+    const A=best[0].s?pa.pts.slice().reverse():pa.pts,Bp=best[1].s?pb.pts:pb.pts.slice().reverse();
+    const na=best[0].s?pa.b:pa.a,nb=best[1].s?pb.b:pb.a;
+    paths=paths.filter((_,i)=>i!==best[0].pi&&i!==best[1].pi);paths.push({pts:A.concat(Bp.slice(1)),a:na,b:nb});
+  }
+  return paths.filter(p=>p.dot||len(p)>=2).map(p=>p.pts);
+}
+function rdp(pts,eps){
+  if(pts.length<3)return pts;
+  const [ax,ay]=pts[0],[bx,by]=pts[pts.length-1],L=Math.hypot(bx-ax,by-ay);let mi=0,md=0;
+  for(let i=1;i<pts.length-1;i++){ // boucle fermée : distance au point de départ
+    const d=L<1e-6?Math.hypot(pts[i][0]-ax,pts[i][1]-ay):Math.abs((bx-ax)*(ay-pts[i][1])-(ax-pts[i][0])*(by-ay))/L;if(d>md){md=d;mi=i}}
+  if(md<=eps)return[pts[0],pts[pts.length-1]];
+  return rdp(pts.slice(0,mi+1),eps).slice(0,-1).concat(rdp(pts.slice(mi),eps));
+}
+function ugFont(largeur){
+  let best=STRETCH[4];for(const s of STRETCH)if(Math.abs(s[0]-largeur)<Math.abs(best[0]-largeur))best=s;
+  const kw=UG.stretchOK?best[1]:'normal',pct=UG.stretchOK?best[0]:100;
+  return {cap:-12,base:9,bottom:9+UG.descPx*UG.s,space:UG.space*UG.s,xs:largeur/pct,glyph:ch=>ugGlyph(ch,kw)};
+}
+function ugGlyph(ch,kw){
+  const key=kw+'|'+ch;if(key in UG.cache)return UG.cache[key];
+  const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true}),font=`400 ${GS}px UGmaq`;
+  const setF=()=>{g.font=font;if(UG.stretchOK)g.fontStretch=kw};setF();
+  const m=g.measureText(ch),pad=12;
+  const w=Math.ceil(m.actualBoundingBoxLeft+m.actualBoundingBoxRight)+2*pad,h=Math.ceil(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent)+2*pad;
+  if(!(w>2*pad+1&&h>2*pad+1))return UG.cache[key]={L:0,R:m.width*UG.s,st:[]};
+  c.width=w;c.height=h;setF();
+  const ox=pad+m.actualBoundingBoxLeft,oy=pad+m.actualBoundingBoxAscent;g.fillStyle='#000';g.fillText(ch,ox,oy);
+  const d=g.getImageData(0,0,w,h).data,B=new Uint8Array(w*h);let area=0;
+  for(let i=0;i<w*h;i++)if(d[4*i+3]>127){B[i]=1;area++}
+  thin(B,w,h);let sk=0;for(let i=0;i<B.length;i++)sk+=B[i];
+  const sw=area/Math.max(1,sk);
+  const st=skeletonPaths(B,w,sw).map(p=>rdp(p,.7)).map(p=>{const o=[];for(const [x,y] of p)o.push((x-ox)*UG.s,9+(y-oy)*UG.s);return o});
+  return UG.cache[key]={L:0,R:m.width*UG.s,st:orderStrokes(st)};
+}
+async function loadFontBuffer(buf){
+  const ff=new FontFace('UGmaq',buf,{stretch:'50% 200%',weight:'400 1000'});await ff.load();document.fonts.add(ff);
+  const g=document.createElement('canvas').getContext('2d');g.font=`400 ${GS}px UGmaq`;
+  let stretchOK=false;if('fontStretch' in g){g.fontStretch='condensed';stretchOK=g.fontStretch==='condensed';g.fontStretch='normal'}
+  const capPx=g.measureText('H').actualBoundingBoxAscent;
+  UG={cache:{},stretchOK,s:21/capPx,descPx:g.measureText('gpy').actualBoundingBoxDescent,space:g.measureText(' ').width};
+  $('ttfstate').textContent='Chargée'+(stretchOK?'':' (largeur variable non gérée par ce navigateur)');
+}
+const toB64=buf=>{let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+const fromB64=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer};
+
+/* ---------- du texte aux traits ---------- */
+const SUB={'’':"'",'‘':"'",'«':'"','»':'"','“':'"','”':'"','–':'-','—':'-','…':'...',' ':' '};
+const norm=t=>{let s='';for(const ch of t)s+=SUB[ch]??ch;return s.replace(/\s+/g,' ').trim()};
+function wrap(t){
+  if(t.length<=16)return[t];
+  const ws=t.split(' ');if(ws.length<2)return[t];
+  let best=null,bd=1e9;for(let i=1;i<ws.length;i++){const a=ws.slice(0,i).join(' '),b=ws.slice(i).join(' '),d=Math.abs(a.length-b.length);if(d<bd){bd=d;best=[a,b]}}
+  return best;
+}
+const fontInUse=()=>P.police==='union'&&UG?ugFont(P.largeur):Object.assign({xs:P.largeur/100},RELIEF_F);
+function smooth(o,step){
+  const n=o.length/2;if(n<2)return[o[0],o[1],o[0]+.6,o[1]+.4];
+  const p=i=>{i=Math.max(0,Math.min(n-1,i));return[o[2*i],o[2*i+1]]},r=[];
+  for(let i=0;i<n-1;i++){
+    const a=p(i-1),b=p(i),c=p(i+1),d=p(i+2),m=Math.max(1,Math.ceil(Math.hypot(c[0]-b[0],c[1]-b[1])/step));
+    for(let j=0;j<m;j++){const t=j/m,t2=t*t,t3=t2*t;for(let q=0;q<2;q++)r.push(.5*(2*b[q]+(c[q]-a[q])*t+(2*a[q]-5*b[q]+4*c[q]-d[q])*t2+(3*b[q]-a[q]-3*c[q]+d[q])*t3))}
+  }
+  r.push(o[2*n-2],o[2*n-1]);return r;
+}
+const bez=(pts,n=40)=>{const o=[];for(let i=0;i<=n;i++){const t=i/n,u=1-t,k=[u*u*u,3*u*u*t,3*u*t*t,t*t*t];o.push(k[0]*pts[0][0]+k[1]*pts[1][0]+k[2]*pts[2][0]+k[3]*pts[3][0],k[0]*pts[0][1]+k[1]*pts[1][1]+k[2]*pts[2][1]+k[3]*pts[3][1])}return o};
+function buildTag(text){
+  const R=mulberry(hash(text+'|'+P.variante+'|'+P.police+'|'+P.style)),art=P.style==='artistique',F=fontInUse();
+  const lines=wrap(norm(text)),lineH=(F.bottom-F.cap)*(art?.82:.95),dis=P.desordre/100;
+  const sl=Math.tan(P.inclinaison*Math.PI/180)+(art?.1:0),trk=21*P.serrage/100+(art?-2:0),S=[],info=[];
+  lines.forEach((ln,li)=>{
+    let x=0,newWord=true,prevEnd=null;const off=li*lineH,base=off+F.base,from=S.length,chars=[...ln];
+    chars.forEach((ch,idx)=>{
+      if(ch===' '){x+=F.space*F.xs*(art?.8:1);newWord=true;prevEnd=null;return}
+      const g=F.glyph(ch);if(!g)return;if(!g.st.length){x+=(g.R-g.L)*F.xs;return}
+      const sc=art?(idx===0?1.35:idx===chars.length-1?1.12:1+(R()*2-1)*.15*(.5+dis)):1+(R()*2-1)*.06*dis;
+      const w=(g.R-g.L)*F.xs*sc,rise=art?-x*.06:0,dy=(R()*2-1)*dis*2.2*(art?1.4:1)+rise,rot=(R()*2-1)*dis*.09*(art?1.5:1);
+      const cx=x+w/2,pcy=base-10.5*sc,c=Math.cos(rot),s=Math.sin(rot),first=S.length;
+      for(const st of g.st){
+        const o=[];
+        for(let k=0;k<st.length;k+=2){
+          const ax=x+(st[k]-g.L)*F.xs*sc-cx,ay=base+(st[k+1]-F.base)*sc-pcy;
+          let px=cx+ax*c-ay*s,py=pcy+ax*s+ay*c+dy;px-=(py-base)*sl;o.push(px,py);
+        }
+        S.push({o,thin:false,gap:'stroke'});
+      }
+      S[first].gap=newWord?(li>0&&idx===0?'line':'word'):'letter';
+      const o0=S[first].o;
+      if(art&&!newWord&&prevEnd&&Math.hypot(o0[0]-prevEnd[0],o0[1]-prevEnd[1])<26&&R()<.65){
+        const mx=(prevEnd[0]+o0[0])/2,my=Math.max(prevEnd[1],o0[1])+2.5;
+        S.splice(first,0,{o:bez([prevEnd,[mx-2,my],[mx+2,my],[o0[0],o0[1]]],14),thin:true,gap:'none'});S[first+1].gap='none';
+      }
+      const lo=S[S.length-1].o;prevEnd=[lo[lo.length-2],lo[lo.length-1]];
+      x+=w+trk;newWord=false;
+    });
+    let a=1e9,b=-1e9;for(let i=from;i<S.length;i++)for(let k=0;k<S[i].o.length;k+=2){a=Math.min(a,S[i].o[k]);b=Math.max(b,S[i].o[k])}
+    const sh=-(a+b)/2+(R()*2-1)*lineH*.15*(lines.length>1);
+    for(let i=from;i<S.length;i++)for(let k=0;k<S[i].o.length;k+=2)S[i].o[k]+=sh;
+    info.push({min:a+sh,max:b+sh,base});
+  });
+  if(!S.length)return null;
+  if(art){ // attaque allongée
+    const o=S[0].o,k=Math.min(o.length-2,8),dx=o[k]-o[0],dy=o[k+1]-o[1],l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l;
+    const tail=bez([[o[0]-ux*11+uy*4,o[1]-uy*11-ux*4+3],[o[0]-ux*7,o[1]-uy*7+2],[o[0]-ux*3,o[1]-uy*3],[o[0],o[1]]],12);
+    S[0].o=tail.slice(0,-2).concat(o);
+  }
+  if(P.souligne){
+    const l=info[info.length-1],yb=l.base+2.5,w=l.max-l.min;
+    if(art){
+      const tip=[l.max+12,yb-6];
+      S.push({o:bez([[l.min-3,yb+1],[l.min+w*.3,yb+10],[l.max-w*.1,yb+8],tip]),thin:false,gap:'word'});
+      const ang=Math.atan2(tip[1]-(yb+8),tip[0]-(l.max-w*.1)),L=5;
+      S.push({o:[tip[0]-L*Math.cos(ang-.55),tip[1]-L*Math.sin(ang-.55),tip[0],tip[1],tip[0]-L*Math.cos(ang+.55),tip[1]-L*Math.sin(ang+.55)],thin:false,gap:'stroke'});
+    }else{
+      const o=bez([[l.max-2,yb-1],[l.max+7,yb+6],[l.min+w*.4,yb+7.5],[l.min-4,yb+2]]);o.push(l.min-6,yb-1.5);S.push({o,thin:false,gap:'word'});
+    }
+  }
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(const s of S)for(let k=0;k<s.o.length;k+=2){x0=Math.min(x0,s.o[k]);x1=Math.max(x1,s.o[k]);y0=Math.min(y0,s.o[k+1]);y1=Math.max(y1,s.o[k+1])}
+  const box={cx:W*P.posx/100,cy:H*P.posy/100,w:W*P.taille/100,h:H*.45,rot:P.angle*Math.PI/180};
+  const sc=Math.min(box.w/Math.max(1,x1-x0),box.h/Math.max(1,y1-y0)),cap=21*sc,step=Math.max(2,cap*.025);
+  const cr=Math.cos(box.rot),sr=Math.sin(box.rot),mx=(x0+x1)/2,my=(y0+y1)/2,amp=P.tremble/100*cap*.1,per=cap*.9;
+  const strokes=S.map(st=>{
+    const q=[];for(let k=0;k<st.o.length;k+=2){const ax=(st.o[k]-mx)*sc,ay=(st.o[k+1]-my)*sc;q.push(box.cx+ax*cr-ay*sr,box.cy+ax*sr+ay*cr)}
+    const p=smooth(q,step),n=p.length/2,nz=noise1(R),r=new Float32Array(p.length);let s=0;
+    for(let i=0;i<n;i++){
+      if(i)s+=Math.hypot(p[2*i]-p[2*i-2],p[2*i+1]-p[2*i-1]);
+      const a=Math.max(0,i-1),b=Math.min(n-1,i+1),tx=p[2*b]-p[2*a],ty=p[2*b+1]-p[2*a+1],tl=Math.hypot(tx,ty)||1,d=amp*nz(s/per);
+      r[2*i]=p[2*i]-ty/tl*d;r[2*i+1]=p[2*i+1]+tx/tl*d;
+    }
+    return {p:r,thin:st.thin,gap:st.gap};
+  });
+  return {strokes,cap,step,R};
+}
+/* le geste, calculé à 1× ; Vitesse règle la lecture en direct */
+function timeline(strokes,cap,R){
+  const v0=14*cap,fl=noise1(R),T=[],GAP={stroke:0,letter:.03,word:.22,line:.3};let t=.45,prev=null;
+  for(const s of strokes){
+    const p=s.p,n=p.length/2,ti=new Float32Array(n),dts=new Float32Array(n),cum=new Float32Array(n);
+    for(let i=1;i<n;i++)cum[i]=cum[i-1]+Math.hypot(p[2*i]-p[2*i-2],p[2*i+1]-p[2*i-1]);
+    const cont=s.gap==='none';
+    if(prev&&!cont)t+=.025+Math.hypot(p[0]-prev[0],p[1]-prev[1])/(v0*3)+GAP[s.gap];
+    const dwell=cont?.004:.02+R()*.04,Lt=cum[n-1],ramp=cap*.35,vs=v0*(s.thin?1.6:1);
+    t+=dwell;ti[0]=t;dts[0]=dwell;
+    for(let i=1;i<n;i++){
+      const r=Math.min(1,Math.min(cont?ramp:cum[i],Lt-cum[i])/ramp);let f=.4+.6*r*r*(3-2*r);
+      const a=Math.max(0,i-3),b=Math.min(n-1,i+3),ux=p[2*i]-p[2*a],uy=p[2*i+1]-p[2*a+1],wx=p[2*b]-p[2*i],wy=p[2*b+1]-p[2*i+1];
+      const cs=(ux*wx+uy*wy)/((Math.hypot(ux,uy)||1)*(Math.hypot(wx,wy)||1));
+      f/=1+1.1*Math.acos(Math.max(-1,Math.min(1,cs)));f*=.85+.15*(fl(cum[i]/cap*1.5)+1);
+      const dt=(cum[i]-cum[i-1])/(vs*f);t+=dt;ti[i]=t;dts[i]=dt;
+    }
+    if(!cont)t+=.01+R()*.02;
+    T.push({p,ti,dts,k:0,thin:s.thin});prev=[p[2*n-2],p[2*n-1]];
+  }
+  return {T,total:t,v0};
+}
+
+/* ---------- peinture (tampon persistant, comme le plugin) ---------- */
+const stamps={};
+function stampFor(col){
+  if(stamps[col])return stamps[col];
+  const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),n=parseInt(col.slice(1),16),rgb=[n>>16&255,n>>8&255,n&255].join(',');
+  const rg=g.createRadialGradient(32,32,0,32,32,32);
+  rg.addColorStop(0,`rgba(${rgb},1)`);rg.addColorStop(.55,`rgba(${rgb},.95)`);rg.addColorStop(.75,`rgba(${rgb},.4)`);rg.addColorStop(1,`rgba(${rgb},0)`);
+  g.fillStyle=rg;g.fillRect(0,0,64,64);return stamps[col]=c;
+}
+function deposit(tg,x,y,dt,thinS){
+  const c=paint,col=P.couleur,w=Math.max(2,P.epaisseur/100*tg.cap*(thinS?.45:1)),ratio=dt/tg.dtRef,spray=P.overspray/100,dr=P.coulures/100;
+  c.globalAlpha=Math.min(1,.3*Math.min(ratio,3.5));
+  const D=w*1.45*(1+.08*Math.min(Math.max(ratio-1.5,0),5));
+  c.drawImage(stampFor(col),x-D/2,y-D/2,D,D);
+  const n=Math.min(70,Math.round(spray*dt*9000*(w/14))),k=Math.max(1,w/14);
+  c.fillStyle=col;
+  for(let i=0;i<n;i++){const r=Math.abs(gauss())*w*(.9+spray*.8),a=Math.random()*TAU,s=(.6+Math.random()*1.4)*k;c.globalAlpha=.1+Math.random()*.3;c.fillRect(x+Math.cos(a)*r,y+Math.sin(a)*r,s,s)}
+  if(dr>0&&!thinS){
+    tg.wet+=dt*(1+Math.max(0,ratio-1.5)*.6);
+    if(tg.wet>(.5/dr)*rnd(.5,1.5)&&tg.drips.length<4+dr*14){
+      tg.drips.push({x:x+gauss()*w*.2,y:y+w*.25,vy:rnd(.3,.7)*tg.cap,len:rnd(.25,1.35)*tg.cap*(.5+dr),w:w*rnd(.2,.34),tr:0,done:false,col});tg.wet=0;
+    }
+  }
+}
+function drips(tg,dt){
+  const c=paint;c.lineCap='round';c.globalAlpha=.95;
+  for(const d of tg.drips){
+    if(d.done)continue;
+    c.strokeStyle=c.fillStyle=d.col;
+    const dy=d.vy*dt,nx=d.x+(Math.random()-.5)*.4,lw=Math.max(1,d.w*(1-.4*d.tr/d.len));
+    d.vy*=Math.exp(-dt*.5);c.lineWidth=lw;c.beginPath();c.moveTo(d.x,d.y);c.lineTo(nx,d.y+dy);c.stroke();
+    d.x=nx;d.y+=dy;d.tr+=dy;
+    if(d.tr>=d.len||d.vy<3){d.done=true;c.beginPath();c.arc(d.x,d.y,lw*.8,0,TAU);c.fill()}
+  }
+}
+
+/* ---------- source : un tag par instance ---------- */
+let tag=null,note='';
+function effacer(){paint.clearRect(0,0,W,H);tag=null}
+function taguer(){
+  effacer();note='';
+  if(P.police==='union'&&!UG)note='Union Gothic non chargée : rendu en Industrielle. ';
+  const g=buildTag(P.texte);if(!g)return;
+  const tl=timeline(g.strokes,g.cap,g.R);
+  tag={text:P.texte,cap:g.cap,T:tl.T,total:tl.total,dtRef:g.step/tl.v0,t:0,wet:0,drips:[],done:false};
+}
+function stepTag(dt){
+  if(!tag)return;const v=vmul();
+  if(!tag.done){
+    tag.t+=dt*v;
+    for(const s of tag.T){
+      if(s.k>=s.ti.length)continue;if(s.ti[0]>tag.t)break;
+      while(s.k<s.ti.length&&s.ti[s.k]<=tag.t){deposit(tag,s.p[2*s.k],s.p[2*s.k+1],s.dts[s.k]/v,s.thin);s.k++}
+      if(s.k<s.ti.length)break;
+    }
+    if(tag.t>=tag.total)tag.done=true;
+  }
+  drips(tag,dt);
+}
+
+/* ---------- béton (aperçu) ---------- */
+let beton=null;
+function makeBeton(){
+  const c=mk(),g=c.getContext('2d');g.fillStyle='#bdb9b1';g.fillRect(0,0,W,H);
+  for(const [w,h,al] of [[48,27,.22],[192,108,.12]]){
+    const s=document.createElement('canvas');s.width=w;s.height=h;const sg=s.getContext('2d'),id=sg.createImageData(w,h);
+    for(let i=0;i<id.data.length;i+=4){id.data[i]=id.data[i+1]=id.data[i+2]=Math.random()*255;id.data[i+3]=255}
+    sg.putImageData(id,0,0);g.globalAlpha=al;g.globalCompositeOperation='overlay';g.drawImage(s,0,0,W,H);
+  }
+  g.globalCompositeOperation='source-over';g.globalAlpha=1;
+  g.fillStyle='rgba(70,66,60,.35)';g.fillRect(0,H*.52,W,2);g.fillRect(W*.5,0,2,H);
+  const id=g.getImageData(0,0,W,H),d=id.data;for(let i=0;i<d.length;i+=4){const n=(Math.random()-.5)*26;d[i]+=n;d[i+1]+=n;d[i+2]+=n}g.putImageData(id,0,0);
+  for(let i=0;i<900;i++){g.fillStyle=`rgba(60,58,54,${rnd(.25,.65)})`;g.beginPath();g.arc(rnd(0,W),rnd(0,H),rnd(.6,2.8),0,TAU);g.fill()}
+  for(const [x,y] of [[150,150],[W-150,150],[150,H-150],[W-150,H-150]]){
+    const rg=g.createRadialGradient(x-4,y-4,2,x,y,26);rg.addColorStop(0,'#3e3b37');rg.addColorStop(.75,'#6a665f');rg.addColorStop(1,'rgba(189,185,177,0)');
+    g.fillStyle=rg;g.beginPath();g.arc(x,y,26,0,TAU);g.fill();
+  }
+  return c;
+}
+function render(){
+  out.globalAlpha=1;out.fillStyle='#000';out.fillRect(0,0,W,H);out.drawImage(paintCv,0,0);
+  if(!P.preview){ctx.drawImage(outCv,0,0);return}
+  if(!beton)beton=makeBeton();
+  light.globalCompositeOperation='source-over';light.globalAlpha=1;light.fillStyle='rgb(78,78,78)';light.fillRect(0,0,W,H);
+  light.globalCompositeOperation='lighter';light.globalAlpha=.75;light.drawImage(outCv,0,0);
+  ctx.globalCompositeOperation='source-over';ctx.drawImage(beton,0,0);
+  ctx.globalCompositeOperation='multiply';ctx.drawImage(lightCv,0,0);ctx.globalCompositeOperation='source-over';
+}
+
+/* ---------- panneau ---------- */
+const sgn=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
+const FMT={largeur:v=>v+' %',inclinaison:v=>sgn(v)+'°',serrage:v=>sgn(v)+' %',desordre:v=>v+' %',tremble:v=>v+' %',variante:v=>String(v),
+  posx:v=>v+' %',posy:v=>v+' %',taille:v=>v+' %',angle:v=>sgn(v)+'°',epaisseur:v=>v+' %',overspray:v=>v+' %',coulures:v=>v+' %',
+  vitesse:()=>vmul().toFixed(2).replace('.',',')+' ×'};
+const LIVE=new Set(['largeur','inclinaison','serrage','desordre','tremble','variante','posx','posy','taille','angle','police','style','souligne']);
+let deb=0;
+const touched=k=>{save();if(P.auto&&LIVE.has(k)){clearTimeout(deb);deb=setTimeout(taguer,350)}};
+for(const k in FMT){const el=$(k),o=$('o-'+k);el.value=P[k];o.textContent=FMT[k](P[k]);el.addEventListener('input',()=>{P[k]=+el.value;o.textContent=FMT[k](P[k]);touched(k)})}
+for(const k of ['police','style']){$(k).value=P[k];$(k).addEventListener('change',()=>{P[k]=$(k).value;touched(k)})}
+for(const k of ['souligne','auto','preview']){$(k).checked=P[k];$(k).addEventListener('change',()=>{P[k]=$(k).checked;touched(k)})}
+const col=$('couleur'),oc=$('o-couleur');col.value=P.couleur;oc.textContent=P.couleur.toUpperCase();
+col.addEventListener('input',()=>{P.couleur=col.value;oc.textContent=col.value.toUpperCase();save()});
+const tx=$('texte');tx.value=P.texte;
+$('liveform').addEventListener('submit',e=>{e.preventDefault();const t=tx.value.trim();if(t){P.texte=t;save()}taguer()});
+$('effacer').addEventListener('click',effacer);
+$('ttf').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;$('ttfstate').textContent='Chargement…';
+  try{const buf=await f.arrayBuffer();await loadFontBuffer(buf);try{localStorage.setItem('tagMaquette.ttf',toB64(buf))}catch(err){}
+    if(P.police!=='union'){P.police='union';$('police').value='union';save()}taguer()}
+  catch(err){$('ttfstate').textContent='Fichier illisible'}
+});
+setInterval(()=>{
+  const s=$('status');
+  s.textContent=note+(tag?(tag.done?'Sur le mur : « ':'En cours : « ')+tag.text+' »':'Mur vide');
+},250);
+window.maquette={loadFontBuffer,taguer,P,get tag(){return tag},sim(sec){for(let i=0;i<sec*60;i++)stepTag(1/60);render()}};
+
+let last=performance.now();
+function frame(ts){
+  const dt=Math.min(.05,Math.max(0,(ts-last)/1000));last=ts;
+  stepTag(dt);render();requestAnimationFrame(frame);
+}
+(async()=>{
+  try{const b=localStorage.getItem('tagMaquette.ttf');if(b)await loadFontBuffer(fromB64(b))}catch(e){}
+  taguer();requestAnimationFrame(frame);
+})();
+}
+</script>
+</body>
+</html>
