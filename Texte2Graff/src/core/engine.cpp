@@ -180,7 +180,7 @@ void Engine::Step( double dtd, float tCap, std::vector< Dab >& out )
 	if( !sim.done )
 	{
 		sim.t         = std::min( sim.t + dt * params.vitesse * kTempo, tCap );
-		const float v = params.vitesse;
+		// La peinture déposée suit le geste de référence : Vitesse change le tempo, pas l'aspect du trait.
 		while( sim.cur < tl.strokes.size() )
 		{
 			const TimedStroke& s = tl.strokes[ sim.cur ];
@@ -189,7 +189,7 @@ void Engine::Step( double dtd, float tCap, std::vector< Dab >& out )
 				break;
 			while( sim.k < n && s.ti[ sim.k ] <= sim.t )
 			{
-				Deposit( s.p[ 2 * sim.k ], s.p[ 2 * sim.k + 1 ], s.dts[ sim.k ] / v, s.thin, out );
+				Deposit( s.p[ 2 * sim.k ], s.p[ 2 * sim.k + 1 ], s.dts[ sim.k ], s.thin, out );
 				++sim.k;
 			}
 			if( sim.k < n )

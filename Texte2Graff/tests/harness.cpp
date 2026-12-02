@@ -28,18 +28,28 @@ bool MakeContext()
 	EGLDisplay dpy          = getPlatformDisplay ? getPlatformDisplay( EGL_PLATFORM_SURFACELESS_MESA, EGL_DEFAULT_DISPLAY, nullptr )
 												 : eglGetDisplay( EGL_DEFAULT_DISPLAY );
 	if( dpy == EGL_NO_DISPLAY || !eglInitialize( dpy, nullptr, nullptr ) )
+	{
+		std::printf( "EGL : pas d'affichage (0x%x)\n", eglGetError() );
 		return false;
+	}
 	eglBindAPI( EGL_OPENGL_API );
-	const EGLint cfgAttr[] = { EGL_RENDERABLE_TYPE, EGL_OPENGL_BIT, EGL_NONE };
+	// Sans surface : ne pas exiger EGL_WINDOW_BIT (valeur par défaut d'EGL_SURFACE_TYPE).
+	const EGLint cfgAttr[] = { EGL_SURFACE_TYPE, 0, EGL_RENDERABLE_TYPE, EGL_OPENGL_BIT, EGL_NONE };
 	EGLConfig cfg;
 	EGLint n = 0;
 	if( !eglChooseConfig( dpy, cfgAttr, &cfg, 1, &n ) || n < 1 )
+	{
+		std::printf( "EGL : aucune config (0x%x)\n", eglGetError() );
 		return false;
+	}
 	const EGLint ctxAttr[] = { EGL_CONTEXT_MAJOR_VERSION, 4, EGL_CONTEXT_MINOR_VERSION, 1, EGL_CONTEXT_OPENGL_PROFILE_MASK,
 							   EGL_CONTEXT_OPENGL_CORE_PROFILE_BIT, EGL_NONE };
 	EGLContext ctx         = eglCreateContext( dpy, cfg, EGL_NO_CONTEXT, ctxAttr );
 	if( ctx == EGL_NO_CONTEXT || !eglMakeCurrent( dpy, EGL_NO_SURFACE, EGL_NO_SURFACE, ctx ) )
+	{
+		std::printf( "EGL : pas de contexte 4.1 core (0x%x)\n", eglGetError() );
 		return false;
+	}
 	glewExperimental = GL_TRUE;
 	glewInit();// avec GLEW_EGL, une erreur sur la partie EGL est sans conséquence ici
 	while( glGetError() != GL_NO_ERROR )

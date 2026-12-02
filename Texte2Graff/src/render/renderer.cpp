@@ -17,10 +17,10 @@ out float vAlpha;
 flat out int vKind;
 void main()
 {
-	float half = max( dab.z * 0.5, 0.05 );
-	float ext  = half + 1.0;// marge pour l'antialiasing
+	float hs   = max( dab.z * 0.5, 0.05 );
+	float ext  = hs + 1.0;// marge pour l'antialiasing
 	vOff       = corner * ext;
-	vHalf      = half;
+	vHalf      = hs;
 	vAlpha     = dab.w;
 	vKind      = int( kind + 0.5 );
 	vec2 p     = dab.xy + vOff;

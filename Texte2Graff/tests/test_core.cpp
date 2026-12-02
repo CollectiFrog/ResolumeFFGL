@@ -160,6 +160,18 @@ static std::vector< Dab > RunFor( Engine& e, int frames, bool& sawClear )
 	return all;
 }
 
+// Avance de « sec » secondes par images de 1/60 s ; « clear » vaut vrai si une image a vidé le mur.
+static void Feed( Engine& e, double sec, std::vector< Dab >& out, bool& clear )
+{
+	clear = false;
+	for( int i = 0; i < int( sec * 60 ); ++i )
+	{
+		bool c = false;
+		e.Advance( 1.0 / 60.0, out, c );
+		clear = clear || c;
+	}
+}
+
 static bool SameDabs( const std::vector< Dab >& a, const std::vector< Dab >& b )
 {
 	if( a.size() != b.size() )
@@ -226,7 +238,7 @@ static void TestEngine( GlyphSource* indus, GlyphSource* uni )
 	p.texte = "Nouveau";
 	g.SetParams( p );
 	out.clear();
-	g.Advance( 1.0, out, clear );
+	Feed( g, 3.0, out, clear );
 	CHECK( clear && !out.empty() );
 
 	// Texte vide : pas de tag, pas de plantage.
@@ -243,7 +255,7 @@ static void TestEngine( GlyphSource* indus, GlyphSource* uni )
 	pu.police = FontChoice::UnionGothic;
 	u.SetParams( pu );
 	out.clear();
-	u.Advance( 1.0, out, clear );
+	Feed( u, 3.0, out, clear );
 	CHECK( !out.empty() );
 	CHECK( !u.TakeMessages().empty() );
 

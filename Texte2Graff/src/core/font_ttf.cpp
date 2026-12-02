@@ -28,6 +28,8 @@ class SkeletonFont final : public GlyphSource
 public:
 	~SkeletonFont() override
 	{
+		if( mm )
+			FT_Done_MM_Var( lib, mm );
 		if( face )
 			FT_Done_Face( face );
 		if( lib )
@@ -154,7 +156,7 @@ private:
 	std::vector< unsigned char > data;
 	FT_Library lib  = nullptr;
 	FT_Face face    = nullptr;
-	FT_MM_Var* mm   = nullptr;// libéré avec la bibliothèque
+	FT_MM_Var* mm   = nullptr;// libéré par FT_Done_MM_Var
 	int wdthAxis    = -1;
 	int wghtAxis    = -1;
 	float currentWidth = -1.f;

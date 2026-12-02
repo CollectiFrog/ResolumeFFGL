@@ -17,7 +17,7 @@ $image = "texte2graff-build"
 docker build -t $image (Join-Path $root ".devcontainer")
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
-$run = @("run", "--rm", "-v", "${root}:/work", "-w", "/work")
+$run = @("run", "--rm", "-v", "${root}:/work", "-v", "texte2graff-linux:/work/build/linux", "-w", "/work")
 if ($Shell) {
   docker @run -it $image bash
 } else {
