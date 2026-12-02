@@ -35,5 +35,5 @@ Plan B si Arena refuse la DLL MinGW : clang-cl et les en-têtes MSVC (`xwin`), d
 
 ## Polices
 
-- Relief SingleLine (isdaT), SIL OFL 1.1 : licence dans [maquette/OFL-ReliefSingleLine.txt](maquette/OFL-ReliefSingleLine.txt).
+- Relief SingleLine (isdaT), SIL OFL 1.1 : licence dans [third_party/relief/OFL.txt](third_party/relief/OFL.txt).
 - Union Gothic (Matthew Hinders-Anderson) : licence CC non commerciale. Elle n'est pas embarquée ; le fichier reste sur la machine de régie. À ne pas pousser sur un dépôt public.

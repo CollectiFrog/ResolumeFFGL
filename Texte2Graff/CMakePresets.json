@@ -1,0 +1,32 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "win64",
+      "displayName": "Plugin Windows x64 (MinGW, dans Docker)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/win64",
+      "toolchainFile": "${sourceDir}/cmake/toolchain-mingw64.cmake",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
+      "name": "linux",
+      "displayName": "Tests Linux (ASan + UBSan)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/linux",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo", "T2G_SANITIZE": "ON" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "win64", "configurePreset": "win64" },
+    { "name": "linux", "configurePreset": "linux" }
+  ],
+  "testPresets": [
+    {
+      "name": "linux",
+      "configurePreset": "linux",
+      "output": { "outputOnFailure": true },
+      "environment": { "ASAN_OPTIONS": "detect_leaks=1" }
+    }
+  ]
+}

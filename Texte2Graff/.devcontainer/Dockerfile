@@ -12,7 +12,7 @@ RUN apt-get update \
       build-essential clang clang-tidy clang-format gdb \
       cmake ninja-build pkg-config \
       g++-mingw-w64-x86-64-posix gcc-mingw-w64-x86-64-posix binutils-mingw-w64-x86-64 \
-      libgl-dev libegl-dev libglfw3-dev \
+      libgl-dev libegl-dev libglfw3-dev libegl-mesa0 libgl1-mesa-dri \
       git ca-certificates curl unzip python3 \
  && update-alternatives --set x86_64-w64-mingw32-gcc /usr/bin/x86_64-w64-mingw32-gcc-posix \
  && update-alternatives --set x86_64-w64-mingw32-g++ /usr/bin/x86_64-w64-mingw32-g++-posix \
